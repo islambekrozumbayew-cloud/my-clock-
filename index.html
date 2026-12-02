@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY CLOCK | Luxury Time</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #080808;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 25px 15px;
+}
+
+header {
+  text-align: center;
+  padding: 25px 0;
+}
+
+header h1 {
+  font-size: 32px;
+  letter-spacing: 5px;
+  color: #d4af37;
+}
+
+header p {
+  color: #888;
+  margin-top: 10px;
+}
+
+.clock {
+  background: linear-gradient(145deg,#202020,#090909);
+  border: 1px solid #b89635;
+  border-radius: 20px;
+  padding: 35px 10px;
+  text-align: center;
+  margin: 20px 0;
+}
+
+#time {
+  font-size: clamp(38px, 11vw, 65px);
+  color: #e4c76b;
+  font-weight: bold;
+}
+
+#date {
+  color: #aaa;
+  margin-top: 15px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 7px;
+  margin: 25px 0;
+}
+
+button {
+  background: #171717;
+  color: #d4af37;
+  border: 1px solid #806820;
+  border-radius: 10px;
+  padding: 13px 5px;
+  cursor: pointer;
+}
+
+button:active {
+  background: #403414;
+}
+
+.panel {
+  display: none;
+  background: #151515;
+  border: 1px solid #383838;
+  border-radius: 16px;
+  padding: 22px;
+  margin-top: 15px;
+}
+
+.panel.active {
+  display: block;
+}
+
+.panel h2 {
+  color: #d4af37;
+  margin-bottom: 20px;
+}
+
+.big {
+  font-size: 42px;
+  text-align: center;
+  margin: 20px 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  background: #222;
+  color: white;
+  border: 1px solid #806820;
+  border-radius: 8px;
+}
+
+.world-item {
+  padding: 14px;
+  margin: 10px 0;
+  background: #222;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+footer {
+  text-align: center;
+  color: #777;
+  margin-top: 40px;
+  padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>MY CLOCK</h1>
+  <p>PREMIUM LUXURY TIME</p>
+</header>
+
+<div class="clock">
+  <div id="time">00:00:00</div>
+  <div id="date">Loading...</div>
+</div>
+
+<div class="tabs">
+  <button onclick="showTab('home')">Clock</button>
+  <button onclick="showTab('stopwatch')">Stopwatch</button>
+  <button onclick="showTab('alarm')">Alarm</button>
+  <button onclick="showTab('world')">World</button>
+</div>
+
+<div id="home" class="panel active">
+  <h2>Digital Clock</h2>
+  <p>Current local time</p>
+  <div id="homeTime" class="big">00:00:00</div>
+</div>
+
+<div id="stopwatch" class="panel">
+  <h2>Stopwatch</h2>
+  <div id="swTime" class="big">00:00:00</div>
+  <div class="controls">
+    <button onclick="startSW()">START</button>
+    <button onclick="stopSW()">STOP</button>
+    <button onclick="resetSW()">RESET</button>
+  </div>
+</div>
+
+<div id="alarm" class="panel">
+  <h2>Alarm Clock</h2>
+  <input type="time" id="alarmTime">
+  <div class="controls">
+    <button onclick="setAlarm()">SET ALARM</button>
+    <button onclick="clearAlarm()">CANCEL</button>
+  </div>
+  <p id="alarmStatus" style="margin-top:20px;color:#d4af37">
+    No alarm set
+  </p>
+</div>
+
+<div id="world" class="panel">
+  <h2>World Clock</h2>
+  <div id="worldList"></div>
+</div>
+
+<footer>
+  MY CLOCK © 2026
+  <p>Luxury Time Experience</p>
+</footer>
+
+<script>
+function updateClock() {
+  const now = new Date();
+
+  let time = now.toLocaleTimeString('en-GB');
+
+  document.getElementById('time').textContent = time;
+  document.getElementById('homeTime').textContent = time;
+
+  document.getElementById('date').textContent =
+    now.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+
+  checkAlarm(now);
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => {
+    p.classList.remove('active');
+  });
+
+  document.getElementById(id).classList.add('active');
+}
+
+let swSeconds = 0;
+let swInterval = null;
+
+function displaySW() {
+  let h = Math.floor(swSeconds / 3600);
+  let m = Math.floor((swSeconds % 3600) / 60);
+  let s = swSeconds % 60;
+
+  document.getElementById('swTime').textContent =
+    [h,m,s].map(n => String(n).padStart(2,'0')).join(':');
+}
+
+function startSW() {
+  if (swInterval) return;
+
+  swInterval = setInterval(() => {
+    swSeconds++;
+    displaySW();
+  }, 1000);
+}
+
+function stopSW() {
+  clearInterval(swInterval);
+  swInterval = null;
+}
+
+function resetSW() {
+  stopSW();
+  swSeconds = 0;
+  displaySW();
+}
+
+let alarmValue = '';
+let alarmPlayed = false;
+
+function setAlarm() {
+  alarmValue = document.getElementById('alarmTime').value;
+  alarmPlayed = false;
+
+  document.getElementById('alarmStatus').textContent =
+    alarmValue ? 'Alarm set for ' + alarmValue : 'Choose a time first';
+}
+
+function clearAlarm() {
+  alarmValue = '';
+  alarmPlayed = false;
+  document.getElementById('alarmStatus').textContent = 'No alarm set';
+}
+
+function checkAlarm(now) {
+  let current = now.toTimeString().slice(0,5);
+
+  if (alarmValue && current === alarmValue && !alarmPlayed) {
+    alarmPlayed = true;
+    document.getElementById('alarmStatus').textContent =
+      'ALARM! Time is up!';
+
+    alert('MY CLOCK: Alarm!');
+  }
+}
+
+const cities = [
+  {name:'Almaty', zone:'Asia/Almaty'},
+  {name:'London', zone:'Europe/London'},
+  {name:'New York', zone:'America/New_York'},
+  {name:'Tokyo', zone:'Asia/Tokyo'},
+  {name:'Dubai', zone:'Asia/Dubai'},
+  {name:'Seoul', zone:'Asia/Seoul'}
+];
+
+function updateWorld() {
+  document.getElementById('worldList').innerHTML =
+    cities.map(city => `
+      <div class="world-item">
+        <span>${city.name}</span>
+        <strong>
+          ${new Date().toLocaleTimeString('en-GB',{
+            timeZone:city.zone
+          })}
+        </strong>
+      </div>
+    `).join('');
+}
+
+setInterval(updateWorld,1000);
+updateWorld();
+</script>
+
+</body>
+</html>
